@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supermarket Billing System</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            text-align: center;
+        }
+
+        .box {
+            width: 420px;
+            margin: 80px auto;
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        select, input, button {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        button {
+            background: #22c55e;
+            color: white;
+            cursor: pointer;
+        }
+
+        .danger {
+            background: #ef4444;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>🛒 Billing System</h2>
+
+    <select id="product">
+        <option value="50">Milk - ₹50</option>
+        <option value="30">Bread - ₹30</option>
+        <option value="20">Eggs - ₹20</option>
+        <option value="100">Rice - ₹100</option>
+    </select>
+
+    <input type="number" id="qty" placeholder="Enter Quantity">
+
+    <button onclick="addItem()">Add Item</button>
+    <button onclick="generateBill()">Generate Bill</button>
+    <button class="danger" onclick="clearItems()">Clear</button>
+
+    <div id="result"></div>
+    <div id="list"></div>
+</div>
+
+<script>
+let items = [];
+
+function addItem() {
+    let price = parseInt(document.getElementById("product").value);
+    let qty = parseInt(document.getElementById("qty").value);
+
+    if (!qty || qty <= 0) {
+        alert("Enter valid quantity");
+        return;
+    }
+
+    items.push({ price, qty });
+    alert("Item Added");
+}
+
+function clearItems() {
+    items = [];
+
+    // result clear
+    document.getElementById("result").innerHTML = "";
+
+    // input field clear
+    document.getElementById("qty").value = "";
+
+    // dropdown reset (optional)
+    document.getElementById("product").selectedIndex = 0;
+
+    document.getElementById("list").innerHTML = "";
+}
+
+function generateBill() {
+    fetch("/bill", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(items)
+    })
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("result").innerHTML = data;
+    })
+    .catch(err => {
+        alert("Server error!");
+        console.log(err);
+    });
+}
+</script>
+
+</body>
+</html>
